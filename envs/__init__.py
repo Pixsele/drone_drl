@@ -1,6 +1,7 @@
 from gymnasium.envs.registration import register
 from .drone_env import DroneDirectionBaseEnv
 from .drone_qr_env import DroneDirectionQREnv
+from .drone_land_env import DroneLandEnv
 
 register(
     id="drone-env-direction-base",
@@ -10,4 +11,9 @@ register(
 register(
     id="drone-env-qr",
     entry_point="envs:DroneDirectionQREnv",
+)
+
+register(
+    id="drone-env-land",
+    entry_point="envs:DroneLandEnv",
 )

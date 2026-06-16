@@ -1,19 +1,21 @@
 from datetime import datetime
 
 from drone_learning.extractors.qr_extractor import QRExtractor
+from drone_learning.logging_config import setup_logger
 from drone_learning.train.drone_train_base import DroneTrainBase
 from envs.drone_qr_env import DroneDirectionQREnv
 
 ppo_params = {
+    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Phaze_1_QR_Land_16_06_2026__16-51-08\best_model.zip",
     "total_timesteps": 100_000,         # кол-во шагов
     "step_length": 0.25,                # длина шага агента
-    "learning_rate": 1e-4,              # скорость обучения
+    "learning_rate": 2e-4,              # скорость обучения
     "batch_size": 256,                  # размер батча
     "n_steps": 2048,                    # шагов на обновление
     "n_epochs": 10,                     # эпох на обновление
     "gamma": 0.99,                      # коэф. дисконтирования
     "gae_lambda": 0.95,                 # lambda
-    "clip_range": 0.1,                  # клиппинг PPO
+    "clip_range": 0.2,                  # клиппинг PPO
     "ent_coef": 0.01,                   # коэф. энтропии
     "vf_coef": 0.5,                     # коэф. функции ценности
     "max_grad_norm": 0.5,               # макс. норма градиента
@@ -21,39 +23,71 @@ ppo_params = {
 }
 
 drone_params = {
+    "yolo_model": r"C:\Prog\drone_drl\yolo_models\super_1280_color.pt",
+    
     "camera_name": "bottom_center",
-    "progress_reward": 5.0,
 
-    "visible_reward": 0.5,
-    "invisible_penalty": 1.0,
+    "time_penalty": 0.05,
+    "vis_hold": 3,
+
+    "descent_xy_threshold": 2.0,
+    "descent_reward": 8.0,
+
+    # --- награда снижения ---
+    "progress_reward": 5.0,    # главный драйвер: уменьшение высоты
+    "stab_penalty": 0.5,       # штраф за крен^2 + тангаж^2
 
     "dist_penalty": 0.05,
 
-    "collision_fine": 100.0,  # штраф за столкновение
+    "visible_reward": 0.1,
+    "invisible_penalty": 0.2,
 
-    "land_threshold": 0.5,
-    "land_reward": 100.0,
+    # --- мягкая посадка ---
+    "soft_zone": 1.5,          # ниже этой высоты штрафуем |vz|
+    "soft_penalty": 1.0,       # вес штрафа за вертикальную скорость у земли
+    "soft_vz_threshold": 1.0,  # |vz| ниже этого = посадка засчитана мягкой
 
-    "vx": 1.5,  #
-    "vy": 1.5,  #
-    "vz": 1.0,  #
-    "max_steps": 100,  # максимум шагов за эпизод
+    # --- терминальные ---
+    "land_z": 0.0,
+    "land_threshold": 1.0,     # высота, при которой касание = посадка
+    "land_reward": 100.0,      # награда за мягкую посадку
+    "collision_fine": 30.0,    # штраф за жёсткое касание
+    "collision_scale": 3.0,
 
-    "qr_move_after_episodes": 250,
+    # --- старт эпизода ---
+    "spawn_z_min": 12.0,
+    "spawn_z_max": 15.0,
+    "spawn_xy_drift": 0.5,
+
+    # --- действия / лимиты ---
+    "vx": 1.5,
+    "vy": 1.5,
+    "vz": 1.0,
+    "max_steps": 200,
+
+    "qr_move_after_episodes": 1_000,
 }
 
 wrappers = [
     # (RgbToDepthWrapper, {}),
 ]
 
+LOG = True
+
 if __name__ == "__main__":
-    run_name = f"Test_QR_Land_v2_RandomQrLocation_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"Phaze_2_QR_Land_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+
+    logger = setup_logger(run_name)
+
+    if not LOG:
+        logger.error("Models is not LOGGING")
 
     trainer = DroneTrainBase(
         run_name=run_name,
         ppo_params=ppo_params,
         drone_params=drone_params,
         wrappers=wrappers,
+        log=LOG,
     )
 
     trainer.init_logger()
@@ -62,14 +96,19 @@ if __name__ == "__main__":
         "drone-env-qr"
     )
 
-    trainer.make_model(
-        QRExtractor,
-        {
-            "cnn_output_dim": 512,
-            "direction_output_dim": 64,
-        }
+    trainer.load_model(
+        checkpoint_path=ppo_params["checkpoint_path"],
+        lr=ppo_params["learning_rate"],
+        clip_range=ppo_params["clip_range"],
     )
 
+    # trainer.make_model(
+    #     QRExtractor,
+    #     {
+    #         "cnn_output_dim": 512,
+    #         "direction_output_dim": 64,
+    #         "proprio_output_dim": 32,
+    #     }
+    # )
+
     trainer.train()
-
-

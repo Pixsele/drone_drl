@@ -12,10 +12,11 @@ from sim.reinforcement_learning.airgym.envs.airsim_env import AirSimEnv
 
 
 class DroneDirectionBaseEnv(AirSimEnv):
-    def __init__(self, ip_address, image_shape, params, run_name, camera_name = 0 ,eval=False, log_image=True, show_image=False):
+    def __init__(self, ip_address, image_shape, params, run_name, camera_name = 0 ,eval=False, log_image=True, show_image=False, log_info=True):
         super().__init__(image_shape)
 
-        self.logger = setup_logger(run_name=run_name)
+        if log_info:
+            self.logger = setup_logger(run_name=run_name)
 
         self.client = airsim.MultirotorClient(ip=ip_address)
 
@@ -27,6 +28,7 @@ class DroneDirectionBaseEnv(AirSimEnv):
 
         self.log_image = log_image
         self.show_image = show_image
+        self.log_info = log_info
 
         self.params = params
 
@@ -92,6 +94,12 @@ class DroneDirectionBaseEnv(AirSimEnv):
         self.client.enableApiControl(True, self.drone_name)
         self.client.armDisarm(True, self.drone_name)
         self.client.takeoffAsync(vehicle_name=self.drone_name).join()
+        self.client.simSetVehiclePose(
+            airsim.Pose(self.spawn_pose, airsim.Quaternionr()),
+            ignore_collision=True,
+            vehicle_name=self.drone_name
+        )
+        self.client.hoverAsync(vehicle_name=self.drone_name).join()
 
     def _get_image(self, responses):
         response = responses[0]
@@ -132,7 +140,8 @@ class DroneDirectionBaseEnv(AirSimEnv):
 
         if self.log_image and self.run_name is not None and self.step_count % 1000 == 0:
             cv2.imwrite(f"./models/{self.run_name}/images/{self.step_count}.jpg", image)
-            self.logger.debug(f"Image saved to ./models/{self.run_name}/images/{self.step_count}.jpg")
+            if self.log_info:
+                self.logger.debug(f"Image saved to ./models/{self.run_name}/images/{self.step_count}.jpg")
 
         if self.show_image:
             cv2.imshow(f"image", image)
@@ -199,20 +208,21 @@ class DroneDirectionBaseEnv(AirSimEnv):
             done = True
             info = {"success": False, "collision": True}
 
-        self.logger.info(
-            f"drone={self.drone_name} | "
-            f"eval={self.eval} | "
-            f"step={self.step_count:3d} | "
-            f"progress={r_progress:+.3f} | "
-            f"lateral={r_lateral:+.3f} | "
-            f"altitude={r_altitude:+.3f} | "
-            f"collision={r_collision:+.3f} | "
-            f"total={reward:+.3f} | "
-            f"dir={self.params['direction']} | "
-            f"pos=[{pos[0]:.1f},{pos[1]:.1f},{pos[2]:.1f}] | "
-            f"done={done} | "
-            f"info=[{info}]"
-        )
+        if self.log_info:
+            self.logger.info(
+                f"drone={self.drone_name} | "
+                f"eval={self.eval} | "
+                f"step={self.step_count:3d} | "
+                f"progress={r_progress:+.3f} | "
+                f"lateral={r_lateral:+.3f} | "
+                f"altitude={r_altitude:+.3f} | "
+                f"collision={r_collision:+.3f} | "
+                f"total={reward:+.3f} | "
+                f"dir={self.params['direction']} | "
+                f"pos=[{pos[0]:.1f},{pos[1]:.1f},{pos[2]:.1f}] | "
+                f"done={done} | "
+                f"info=[{info}]"
+            )
 
         return reward, done, info
 
@@ -255,17 +265,16 @@ class DroneDirectionBaseEnv(AirSimEnv):
 
         self._setup_flight()
 
-        time.sleep(0.2)
-
-        self.client.simSetVehiclePose(
-            airsim.Pose(self.spawn_pose, airsim.Quaternionr()),
-            ignore_collision=True,
-            vehicle_name=self.drone_name
-        )
-
         self.reset_count += 1
-        r = self.reset_count
 
+        self.step_count = 0
+        obs = self._get_obs()
+
+        self._custom_reset()
+        return obs, {}
+
+    def _custom_reset(self):
+        r = self.reset_count
         if not self.eval:
             if r < 50:
                 angle = 0.0
@@ -277,19 +286,16 @@ class DroneDirectionBaseEnv(AirSimEnv):
                 angle = np.random.uniform(-np.pi / 2, np.pi / 2)
             self.params["direction"] = [float(np.cos(angle)), float(np.sin(angle)), 0.0]
 
-        self.logger.info(
-            f"drone={self.drone_name} | "
-            f"eval={self.eval} | "
-            f"reset_count={self.reset_count:3d} | "
-             f"direction={self.params.get('direction', 'N/A')} | "
-        )
-
-        self.step_count = 0
-        obs = self._get_obs()
+        if self.log_info:
+            self.logger.info(
+                f"drone={self.drone_name} | "
+                f"eval={self.eval} | "
+                f"reset_count={self.reset_count:3d} | "
+                 f"direction={self.params.get('direction', 'N/A')} | "
+            )
 
         self.start_pos = np.array([
             self.drone_state.kinematics_estimated.position.x_val,
             self.drone_state.kinematics_estimated.position.y_val,
             self.drone_state.kinematics_estimated.position.z_val,
         ])
-        return obs, {}

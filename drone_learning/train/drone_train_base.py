@@ -8,17 +8,19 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.logger import configure
 from stable_baselines3.common.monitor import Monitor
+from stable_baselines3.common.utils import get_schedule_fn
 from stable_baselines3.common.vec_env import VecTransposeImage, VecNormalize, DummyVecEnv
 
 from drone_learning.logging_config import MetricsCallback, to_hparam
 
 
 class DroneTrainBase:
-    def __init__(self, run_name, ppo_params, drone_params, wrappers):
+    def __init__(self, run_name, ppo_params, drone_params, wrappers, log=True):
         self.run_name = run_name
         self.ppo_params = ppo_params
         self.drone_params = drone_params
         self.wrappers = wrappers or []
+        self.log = log
 
         self.env = None
         self.eval_env = None
@@ -41,6 +43,7 @@ class DroneTrainBase:
                 run_name=run_name,
                 eval=eval,
                 camera_name=drone_params["camera_name"],
+                log_info=self.log,
             )
             for wrapper_cls, kwargs in wrappers:
                 env = wrapper_cls(env, **kwargs)
@@ -57,6 +60,12 @@ class DroneTrainBase:
         self.eval_env = VecNormalize(self.eval_env, norm_obs=False, norm_reward=False, clip_reward=10.0)
 
     def init_logger(self):
+        if not self.log:
+            self.new_logger = configure(None, ["stdout"])
+            self.metrics_callback = MetricsCallback()
+            return
+
+
         self.log_dir = f"./tb_logs/{self.run_name}"
         self.new_logger = configure(self.log_dir, ["stdout", "tensorboard"])
         os.makedirs(f"./models/{self.run_name}", exist_ok=True)
@@ -87,7 +96,34 @@ class DroneTrainBase:
         )
         self.model.set_logger(self.new_logger)
 
+    def load_model(self, checkpoint_path, lr=None, clip_range=None):
+        custom_objects = {}
+        if lr is not None:
+            custom_objects["learning_rate"] = lr
+        if clip_range is not None:
+            custom_objects["clip_range"] = clip_range
+
+        self.model = PPO.load(
+            checkpoint_path,
+            env=self.env,
+            device="cuda",
+            custom_objects=custom_objects,
+            tensorboard_log="./tb_logs/",
+            verbose=1,
+        )
+
+        if lr is not None:
+            self.model.learning_rate = lr
+            self.model.lr_schedule = get_schedule_fn(lr)
+        if clip_range is not None:
+            self.model.clip_range = get_schedule_fn(clip_range)
+
+        self.model.set_logger(self.new_logger)
+
     def save_params(self):
+        if not self.log:
+            return
+
         wrapper_params = {
             wrapper_cls.__name__: kwargs
             for wrapper_cls, kwargs in self.wrappers
@@ -98,25 +134,31 @@ class DroneTrainBase:
             json.dump(all_params_clean, fp, indent=4)
 
     def train(self):
-        eval_callback = EvalCallback(
-            self.eval_env,
-            n_eval_episodes=5,
-            best_model_save_path=f"./models/{self.run_name}",
-            log_path=f"./models/{self.run_name}",
-            eval_freq=self.ppo_params["n_steps"],
-        )
+        callbacks = [self.metrics_callback]
+
+        if self.log:
+            eval_callback = EvalCallback(
+                self.eval_env,
+                n_eval_episodes=5,
+                best_model_save_path=f"./models/{self.run_name}",
+                log_path=f"./models/{self.run_name}",
+                eval_freq=self.ppo_params["n_steps"],
+            )
+            callbacks.append(eval_callback)
 
         self.save_params()
 
         try:
             self.model.learn(
                 total_timesteps=self.ppo_params["total_timesteps"],
-                callback=[eval_callback, self.metrics_callback]
+                callback=callbacks,
             )
-            self.model.save(f"./models/{self.run_name}/model_final")
+            if self.log:
+                self.model.save(f"./models/{self.run_name}/model_final")
         finally:
-            self._move_tb_logs()
-            self.model.save(f"./models/{self.run_name}/model_interrupted")
+            if self.log:
+                self._move_tb_logs()
+                self.model.save(f"./models/{self.run_name}/model_interrupted")
 
 
     def _move_tb_logs(self):

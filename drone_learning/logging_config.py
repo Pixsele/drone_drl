@@ -1,5 +1,6 @@
 import logging
 import sys
+from collections import defaultdict, deque
 from pathlib import Path
 
 import numpy as np
@@ -17,9 +18,11 @@ def to_hparam(v):
 
 
 class MetricsCallback(BaseCallback):
-    def __init__(self, verbose=0):
+    def __init__(self, verbose=0, window=20):
         super().__init__(verbose)
         self.episode_metrics = []
+        self.window = window
+        self.ep_buffers = defaultdict(lambda: deque(maxlen=window))
 
     def _on_step(self) -> bool:
         for info in self.locals["infos"]:
@@ -27,14 +30,11 @@ class MetricsCallback(BaseCallback):
                 continue
 
             self.episode_metrics.append({
-                "success":          float(info.get("success", False)),
-                "collision":        float(info.get("collision", False)),
-                "stall":            float(info.get("stall", False)),
-                "steps_to_goal":    info.get("steps_to_goal", None),
-                "path_efficiency":  info.get("path_efficiency", None),
+                "success":   float(info.get("success", False)),
+                "collision": float(info.get("collision", False)),
+                "stall":     float(info.get("stall", False)),
             })
-
-            window = self.episode_metrics[-20:]
+            window = self.episode_metrics[-self.window:]
 
             self.logger.record("metrics/success_rate",
                 sum(m["success"] for m in window) / len(window))
@@ -43,13 +43,13 @@ class MetricsCallback(BaseCallback):
             self.logger.record("metrics/stall_rate",
                 sum(m["stall"] for m in window) / len(window))
 
-            steps = [m["steps_to_goal"] for m in window if m["steps_to_goal"]]
-            if steps:
-                self.logger.record("metrics/steps_to_goal", np.mean(steps))
+            for key, val in info.items():
+                if key.startswith("ep/") and val is not None:
+                    self.ep_buffers[key].append(float(val))
 
-            eff = [m["path_efficiency"] for m in window if m["path_efficiency"]]
-            if eff:
-                self.logger.record("metrics/path_efficiency", np.mean(eff))
+            for key, buf in self.ep_buffers.items():
+                if buf:
+                    self.logger.record(key, float(np.mean(buf)))
 
         return True
 
