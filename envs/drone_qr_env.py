@@ -5,14 +5,14 @@ import numpy as np
 from ultralytics import YOLO
 
 from data_transfer.udp_sock import UEDataReceiverUDP, UEDataSenderUDP
-from envs import DroneDirectionBaseEnv
+from envs import DroneBaseEnv
 
 from gymnasium import spaces
 
 import sim.cosysairsim as airsim
 
 
-class DroneDirectionQREnv(DroneDirectionBaseEnv):
+class DroneDirectionQREnv(DroneBaseEnv):
     def __init__(self,
                  ip_address,
                  image_shape,
@@ -66,10 +66,19 @@ class DroneDirectionQREnv(DroneDirectionBaseEnv):
             "proprio": spaces.Box(
                 low=-np.inf,
                 high=np.inf,
-                shape=(10,),
+                shape=(7,),
                 dtype=np.float32
             ),
         })
+        return space
+
+    def _build_action_space(self):
+        space = spaces.Box(
+            low=-1.0,
+            high=1.0,
+            shape=(3,),
+            dtype=np.float32
+        )
         return space
 
     def _detect_qr(self, image):
@@ -132,7 +141,6 @@ class DroneDirectionQREnv(DroneDirectionBaseEnv):
         ).kinematics_estimated
         roll, pitch, yaw = airsim.utils.quaternion_to_euler_angles(kin.orientation)
         v = kin.linear_velocity
-        w = kin.angular_velocity
 
         self.state["vz"] = v.z_val
         self.state["roll"] = roll
@@ -142,7 +150,6 @@ class DroneDirectionQREnv(DroneDirectionBaseEnv):
             np.sin(yaw), np.cos(yaw),
             roll, pitch,
             v.x_val, v.y_val, v.z_val,
-            w.x_val, w.y_val, w.z_val,
         ], dtype=np.float32)
 
     def _get_extra_obs(self):

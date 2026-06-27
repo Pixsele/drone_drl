@@ -55,7 +55,7 @@ wrappers = [
 ]
 
 if __name__ == "__main__":
-    run_name = f"Phaze_1_QR_Land_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"Phaze_1_QR_Land_Without_Wx_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
 
     trainer = DroneTrainBase(
         run_name=run_name,

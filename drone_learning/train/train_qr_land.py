@@ -6,7 +6,7 @@ from drone_learning.train.drone_train_base import DroneTrainBase
 from envs.drone_qr_env import DroneDirectionQREnv
 
 ppo_params = {
-    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Phaze_1_QR_Land_16_06_2026__16-51-08\best_model.zip",
+    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Phaze_1_QR_Land_Without_Wx_23_06_2026__16-06-28\best_model.zip",
     "total_timesteps": 100_000,         # кол-во шагов
     "step_length": 0.25,                # длина шага агента
     "learning_rate": 2e-4,              # скорость обучения
@@ -75,7 +75,7 @@ wrappers = [
 LOG = True
 
 if __name__ == "__main__":
-    run_name = f"Phaze_2_QR_Land_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"Phaze_2_QR_Land_Without_Wx_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
 
     logger = setup_logger(run_name)
 

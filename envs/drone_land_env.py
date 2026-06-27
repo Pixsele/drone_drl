@@ -1,14 +1,14 @@
 import cv2
 import numpy as np
 
-from envs import DroneDirectionBaseEnv
+from envs import DroneBaseEnv
 
 from gymnasium import spaces
 
 import sim.cosysairsim as airsim
 
 
-class DroneLandEnv(DroneDirectionBaseEnv):
+class DroneLandEnv(DroneBaseEnv):
     def __init__(self, ip_address, image_shape, params, run_name, camera_name=0, eval=False, log_image=True, show_image=False, show_debug=False, log_info=True):
         super().__init__(ip_address, image_shape, params, run_name, camera_name, eval, log_image, show_image, log_info)
         self.show_debug = show_debug
@@ -20,6 +20,14 @@ class DroneLandEnv(DroneDirectionBaseEnv):
         self.state["prev_height"] = None
         self.state["last_qr_obs"] = np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32)
 
+    def _build_action_space(self):
+        space = spaces.Box(
+            low=-1.0,
+            high=1.0,
+            shape=(3,),
+            dtype=np.float32
+        )
+        return space
 
     def _build_obs_space(self):
         space = spaces.Dict({
@@ -38,7 +46,7 @@ class DroneLandEnv(DroneDirectionBaseEnv):
             "proprio": spaces.Box(
                 low=-np.inf,
                 high=np.inf,
-                shape=(10,),
+                shape=(7,),
                 dtype=np.float32
             ),
         })
@@ -72,12 +80,10 @@ class DroneLandEnv(DroneDirectionBaseEnv):
         ).kinematics_estimated
         roll, pitch, yaw = airsim.utils.quaternion_to_euler_angles(kin.orientation)
         v = kin.linear_velocity
-        w = kin.angular_velocity
         return np.array([
             np.sin(yaw), np.cos(yaw),
             roll, pitch,
             v.x_val, v.y_val, v.z_val,
-            w.x_val, w.y_val, w.z_val,
         ], dtype=np.float32)
 
     def _compute_reward(self):
