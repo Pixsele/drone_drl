@@ -1,0 +1,48 @@
+2026-07-09 12:10:22 | INFO | drone_qr_env.py:354 | drone=SimpleFlight | eval=False | reset_count=  0 | spawn_pose=<Vector3r> {   'x_val': 0.0,
+    'y_val': 0.0,
+    'z_val': -7.5} | 
+2026-07-09 12:10:22 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Phaze_5_QR_Land_ObjectR_Random_09_07_2026__12-10-20/images/0.jpg
+2026-07-09 12:10:23 | INFO | drone_qr_env.py:354 | drone=SimpleFlight | eval=False | reset_count=  1 | spawn_pose=<Vector3r> {   'x_val': 0.0,
+    'y_val': 0.0,
+    'z_val': -14.269879667025084} | 
+2026-07-09 12:10:23 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Phaze_5_QR_Land_ObjectR_Random_09_07_2026__12-10-20/images/0.jpg
+2026-07-09 12:10:23 | DEBUG | drone_qr_env.py:270 | step=0 | dist=0.20 | dist_xy=0.00 | dist_z=0.20 | start_dist=15.00 | qr_visible=1.0 | vz=0.00 | progress=+0.000 | descent=+0.000 | r_dist=-0.000 | r_visible=+0.100 | r_soft=-0.000 | r_stab=-0.000 | r_time=-0.050 | total=+79.802 | done=True | info={'success': True}
+2026-07-09 12:10:23 | INFO | drone_qr_env.py:354 | drone=SimpleFlight | eval=False | reset_count=  1 | spawn_pose=<Vector3r> {   'x_val': 0.0,
+    'y_val': 0.0,
+    'z_val': -14.269879667025084} | 
+2026-07-09 12:10:23 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Phaze_5_QR_Land_ObjectR_Random_09_07_2026__12-10-20/images/0.jpg
+2026-07-09 12:10:23 | INFO | drone_qr_env.py:354 | drone=SimpleFlight | eval=False | reset_count=  2 | spawn_pose=<Vector3r> {   'x_val': 0.0,
+    'y_val': 0.0,
+    'z_val': -11.965540592410012} | 
+2026-07-09 12:10:23 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Phaze_5_QR_Land_ObjectR_Random_09_07_2026__12-10-20/images/0.jpg
+2026-07-09 12:10:23 | DEBUG | drone_qr_env.py:270 | step=0 | dist=11.18 | dist_xy=0.08 | dist_z=11.18 | start_dist=12.75 | qr_visible=1.0 | vz=0.19 | progress=+0.000 | descent=+0.000 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+0.049 | done=False | info={}
+2026-07-09 12:10:23 | DEBUG | drone_qr_env.py:270 | step=1 | dist=10.96 | dist_xy=0.43 | dist_z=10.96 | start_dist=12.75 | qr_visible=1.0 | vz=0.00 | progress=-1.726 | descent=+1.773 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.002 | r_time=-0.050 | total=+0.095 | done=False | info={}
+2026-07-09 12:10:23 | DEBUG | drone_qr_env.py:270 | step=2 | dist=10.71 | dist_xy=0.76 | dist_z=10.68 | start_dist=12.75 | qr_visible=0.0 | vz=-0.19 | progress=-1.667 | descent=+2.175 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+0.257 | done=False | info={}
+2026-07-09 12:10:23 | DEBUG | drone_qr_env.py:270 | step=3 | dist=10.54 | dist_xy=0.98 | dist_z=10.49 | start_dist=12.75 | qr_visible=0.0 | vz=-0.15 | progress=-1.123 | descent=+1.542 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+0.168 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=4 | dist=10.36 | dist_xy=1.09 | dist_z=10.30 | start_dist=12.75 | qr_visible=0.0 | vz=-0.21 | progress=-0.511 | descent=+1.526 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+0.765 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=5 | dist=10.16 | dist_xy=1.18 | dist_z=10.09 | start_dist=12.75 | qr_visible=0.0 | vz=-0.16 | progress=-0.446 | descent=+1.653 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+0.957 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=6 | dist=10.01 | dist_xy=1.02 | dist_z=9.96 | start_dist=12.75 | qr_visible=0.0 | vz=-0.03 | progress=+0.777 | descent=+1.098 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+1.625 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=7 | dist=9.77 | dist_xy=0.94 | dist_z=9.72 | start_dist=12.75 | qr_visible=0.0 | vz=-0.30 | progress=+0.383 | descent=+1.886 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+2.018 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=8 | dist=9.59 | dist_xy=0.69 | dist_z=9.56 | start_dist=12.75 | qr_visible=0.0 | vz=-0.10 | progress=+1.259 | descent=+1.251 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+2.260 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=9 | dist=9.38 | dist_xy=0.52 | dist_z=9.36 | start_dist=12.75 | qr_visible=0.0 | vz=-0.27 | progress=+0.879 | descent=+1.596 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+2.225 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=10 | dist=9.17 | dist_xy=0.52 | dist_z=9.16 | start_dist=12.75 | qr_visible=0.0 | vz=-0.19 | progress=-0.044 | descent=+1.656 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+1.361 | done=False | info={}
+2026-07-09 12:10:24 | DEBUG | drone_qr_env.py:270 | step=11 | dist=9.01 | dist_xy=0.65 | dist_z=8.99 | start_dist=12.75 | qr_visible=0.0 | vz=-0.18 | progress=-0.613 | descent=+1.360 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+0.496 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=12 | dist=8.81 | dist_xy=0.71 | dist_z=8.78 | start_dist=12.75 | qr_visible=0.0 | vz=-0.18 | progress=-0.331 | descent=+1.652 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+1.069 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=13 | dist=8.61 | dist_xy=0.77 | dist_z=8.58 | start_dist=12.75 | qr_visible=0.0 | vz=-0.23 | progress=-0.266 | descent=+1.644 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+1.127 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=14 | dist=8.63 | dist_xy=0.90 | dist_z=8.58 | start_dist=12.75 | qr_visible=0.0 | vz=0.05 | progress=-0.690 | descent=-0.049 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=-0.990 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=15 | dist=8.39 | dist_xy=1.09 | dist_z=8.31 | start_dist=12.75 | qr_visible=0.0 | vz=-0.09 | progress=-0.941 | descent=+2.137 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+0.945 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=16 | dist=8.20 | dist_xy=1.14 | dist_z=8.12 | start_dist=12.75 | qr_visible=0.0 | vz=-0.15 | progress=-0.244 | descent=+1.578 | r_dist=-0.000 | r_visible=-0.200 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+1.084 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=17 | dist=7.95 | dist_xy=1.04 | dist_z=7.88 | start_dist=12.75 | qr_visible=1.0 | vz=-0.22 | progress=+0.487 | descent=+1.931 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+2.468 | done=False | info={}
+2026-07-09 12:10:25 | DEBUG | drone_qr_env.py:270 | step=18 | dist=7.89 | dist_xy=1.17 | dist_z=7.80 | start_dist=12.75 | qr_visible=1.0 | vz=-0.04 | progress=-0.607 | descent=+0.614 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.001 | r_time=-0.050 | total=+0.056 | done=False | info={}
+2026-07-09 12:10:26 | DEBUG | drone_qr_env.py:270 | step=19 | dist=7.70 | dist_xy=1.49 | dist_z=7.56 | start_dist=12.75 | qr_visible=1.0 | vz=-0.24 | progress=-1.626 | descent=+1.942 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.002 | r_time=-0.050 | total=+0.364 | done=False | info={}
+2026-07-09 12:10:26 | DEBUG | drone_qr_env.py:270 | step=20 | dist=7.59 | dist_xy=1.78 | dist_z=7.38 | start_dist=12.75 | qr_visible=1.0 | vz=-0.05 | progress=-1.445 | descent=+1.425 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=+0.030 | done=False | info={}
+2026-07-09 12:10:26 | DEBUG | drone_qr_env.py:270 | step=21 | dist=7.56 | dist_xy=1.76 | dist_z=7.35 | start_dist=12.75 | qr_visible=1.0 | vz=-0.04 | progress=+0.089 | descent=+0.196 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.000 | r_time=-0.050 | total=-29.665 | done=True | info={'success': False, 'collision': True}
+2026-07-09 12:10:26 | INFO | drone_qr_env.py:354 | drone=SimpleFlight | eval=False | reset_count=  2 | spawn_pose=<Vector3r> {   'x_val': 0.0,
+    'y_val': 0.0,
+    'z_val': -11.965540592410012} | 
+2026-07-09 12:10:26 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Phaze_5_QR_Land_ObjectR_Random_09_07_2026__12-10-20/images/0.jpg
+2026-07-09 12:10:26 | INFO | drone_qr_env.py:354 | drone=SimpleFlight | eval=False | reset_count=  3 | spawn_pose=<Vector3r> {   'x_val': 0.0,
+    'y_val': 0.0,
+    'z_val': -14.632603966780191} | 
+2026-07-09 12:10:26 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Phaze_5_QR_Land_ObjectR_Random_09_07_2026__12-10-20/images/0.jpg
+2026-07-09 12:10:26 | DEBUG | drone_qr_env.py:270 | step=0 | dist=13.50 | dist_xy=0.10 | dist_z=13.50 | start_dist=15.41 | qr_visible=1.0 | vz=0.15 | progress=+0.000 | descent=+0.000 | r_dist=-0.000 | r_visible=+0.100 | r_soft=+0.000 | r_stab=-0.002 | r_time=-0.050 | total=+0.048 | done=False | info={}

@@ -3,19 +3,20 @@ from datetime import datetime
 from drone_learning.logging_config import setup_logger
 from drone_learning.train.drone_train_base import DroneTrainBase
 from drone_learning.wrappers.augmentation_obs import RgbToDepthWrapper
-from envs.drone_qr_env import DroneDirectionQREnv
+from drone_learning.extractors.direction_extractor import DirectionPositionExtractor
+from envs import *
 
 ppo_params = {
-    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Test_PPO_DirectionV3_08_05_2026__19-02-33\best_model.zip",
+    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Direction_Position_30_06_2026__20-44-13\best_model.zip",
     "total_timesteps": 100_000,  # кол-во шагов
     "step_length": 0.25,  # длина шага агента
-    "learning_rate": 1e-4,  # скорость обучения
+    "learning_rate": 3e-4,  # скорость обучения
     "batch_size": 256,  # размер батча
     "n_steps": 2048,  # шагов на обновление
     "n_epochs": 10,  # эпох на обновление
     "gamma": 0.99,  # коэф. дисконтирования
     "gae_lambda": 0.95,  # lambda
-    "clip_range": 0.1,  # клиппинг PPO
+    "clip_range": 0.2,  # клиппинг PPO
     "ent_coef": 0.01,  # коэф. энтропии
     "vf_coef": 0.5,  # коэф. функции ценности
     "max_grad_norm": 0.5,  # макс. норма градиента
@@ -29,7 +30,7 @@ drone_params = {
     "progress_reward": 1.0,
     "target_reward": 10.0,
     "lateral_penalty": 0.8,
-    # "altitude_penalty": 0.65,
+    "altitude_penalty": 0.25,
     "collision_fine": 6.0,
 
     # --- действия / лимиты ---
@@ -38,7 +39,15 @@ drone_params = {
     "vz": 1.0,
     "max_steps": 200,
 
+    "target_altitude": 5.0,
     "target_distance": 100.0,
+
+    "angle_warmup_steps": 200,
+    "altitude_warmup_steps": 100,
+
+    "target_altitude_min": 1.5,
+    "target_altitude_max": 7.0,
+    "max_altitude": 7.0,
 }
 
 wrappers = [
@@ -48,7 +57,7 @@ wrappers = [
 LOG = True
 
 if __name__ == "__main__":
-    run_name = f"Direction_Tune_Z_drop_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"Direction_Position_Phaze_2_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
 
     logger = setup_logger(run_name)
 
@@ -70,18 +79,18 @@ if __name__ == "__main__":
     )
 
     trainer.load_model(
-        checkpoint_path=ppo_params["checkpoint_path"],
-        lr=ppo_params["learning_rate"],
-        clip_range=ppo_params["clip_range"],
+         checkpoint_path=ppo_params["checkpoint_path"],
+         lr=ppo_params["learning_rate"],
+         clip_range=ppo_params["clip_range"],
     )
-
-    # trainer.make_model(
-    #     QRExtractor,
-    #     {
-    #         "cnn_output_dim": 512,
-    #         "direction_output_dim": 64,
-    #         "proprio_output_dim": 32,
-    #     }
-    # )
+    '''
+    trainer.make_model(
+        DirectionPositionExtractor,
+        {
+            "cnn_output_dim": 512,
+            "proprio_output_dim": 32,
+        }
+    )
+    '''
 
     trainer.train()

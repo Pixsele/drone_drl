@@ -91,12 +91,12 @@ class DroneBaseEnv(AirSimEnv):
     def _setup_flight(self):
         self.client.enableApiControl(True, self.drone_name)
         self.client.armDisarm(True, self.drone_name)
-        self.client.takeoffAsync(vehicle_name=self.drone_name).join()
         self.client.simSetVehiclePose(
             airsim.Pose(self.spawn_pose, airsim.Quaternionr()),
             ignore_collision=True,
             vehicle_name=self.drone_name
         )
+        # TODO мб аналогично с direction сделать всем
         self.client.hoverAsync(vehicle_name=self.drone_name).join()
 
     def _get_image(self, responses):

@@ -1,0 +1,3 @@
+2026-06-13 17:31:50 | INFO | drone_env.py:280 | drone=SimpleFlight | eval=False | reset_count=  1 | direction=[1.0, 0.0, 0.0] | 
+2026-06-13 17:31:51 | DEBUG | drone_env.py:135 | Image saved to ./models/QR_Land_Proprio_Tune_13_06_2026__17-31-44/images/0.jpg
+2026-06-13 17:31:51 | DEBUG | drone_env.py:135 | Image saved to ./models/QR_Land_Proprio_Tune_13_06_2026__17-31-44/images/0.jpg

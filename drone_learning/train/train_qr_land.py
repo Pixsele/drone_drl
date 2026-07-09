@@ -6,7 +6,7 @@ from drone_learning.train.drone_train_base import DroneTrainBase
 from envs.drone_qr_env import DroneDirectionQREnv
 
 ppo_params = {
-    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Phaze_1_QR_Land_Without_Wx_23_06_2026__16-06-28\best_model.zip",
+    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Phaze_4_QR_Land_Without_Wx_29_06_2026__17-54-30\best_model.zip",
     "total_timesteps": 100_000,         # кол-во шагов
     "step_length": 0.25,                # длина шага агента
     "learning_rate": 2e-4,              # скорость обучения
@@ -24,8 +24,14 @@ ppo_params = {
 
 drone_params = {
     "yolo_model": r"C:\Prog\drone_drl\yolo_models\super_1280_color.pt",
-    
+
+    # --- камера ---
     "camera_name": "bottom_center",
+    "camera_fov": 90,
+    "img_width": 256,
+    "marker_size_m": 1.0,
+    "min_marker_px": 32,
+    "fov_drift_margin": 0.7,
 
     "time_penalty": 0.05,
     "vis_hold": 3,
@@ -55,14 +61,14 @@ drone_params = {
     "collision_scale": 3.0,
 
     # --- старт эпизода ---
-    "spawn_z_min": 12.0,
-    "spawn_z_max": 15.0,
-    "spawn_xy_drift": 0.5,
+    "spawn_z_min": 7.0,
+    "spawn_z_max": 20.0,
+    # "spawn_xy_drift": 2.0,
 
     # --- действия / лимиты ---
     "vx": 1.5,
     "vy": 1.5,
-    "vz": 1.0,
+    "vz": 1.5,
     "max_steps": 200,
 
     "qr_move_after_episodes": 1_000,
@@ -75,7 +81,7 @@ wrappers = [
 LOG = True
 
 if __name__ == "__main__":
-    run_name = f"Phaze_2_QR_Land_Without_Wx_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"Phaze_5_QR_Land_ObjectR_Random_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
 
     logger = setup_logger(run_name)
 

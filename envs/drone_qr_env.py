@@ -1,3 +1,4 @@
+import math
 import time
 
 import cv2
@@ -44,10 +45,10 @@ class DroneDirectionQREnv(DroneBaseEnv):
 
         self.yolo = YOLO(self.params["yolo_model"])
 
-        # self.clientSock = UEDataReceiverUDP()
-        # self.serverSock = UEDataSenderUDP()
-        # self.serverSock.send_bool(True)
-        # time.sleep(0.5)
+        self.clientSock = UEDataReceiverUDP()
+        self.serverSock = UEDataSenderUDP()
+        self.serverSock.send_bool(True)
+        time.sleep(0.5)
 
     def _build_obs_space(self):
         space = spaces.Dict({
@@ -133,7 +134,6 @@ class DroneDirectionQREnv(DroneBaseEnv):
             cv2.imshow("YOLO detect", vis)
             cv2.waitKey(1)
         return obs
-
 
     def _get_proprio(self):
         kin = self.client.getMultirotorState(
@@ -315,7 +315,9 @@ class DroneDirectionQREnv(DroneBaseEnv):
             self.params["spawn_z_max"]
         ))
 
-        drift = self.params["spawn_xy_drift"]
+        drift = self._compute_max_drift(z)
+
+        # drift = self.params["spawn_xy_drift"]
         x = float(np.random.uniform(-drift, drift))
         y = float(np.random.uniform(-drift, drift))
         self.spawn_pose = airsim.Vector3r(x, y, z)
@@ -344,6 +346,8 @@ class DroneDirectionQREnv(DroneBaseEnv):
         self.ep_rsum = {"progress": 0.0, "descent": 0.0,"dist": 0.0, "visible": 0.0, "soft": 0.0, "stab": 0.0, "time": 0.0}
 
     def _custom_reset(self):
+        self.serverSock.send_bool(True)
+        self.serverSock.send_bool(True)
         if self.log_info:
             self.logger.info(
                 f"drone={self.drone_name} | "
@@ -351,3 +355,14 @@ class DroneDirectionQREnv(DroneBaseEnv):
                 f"reset_count={self.reset_count:3d} | "
                 f"spawn_pose={self.spawn_pose} | "
             )
+
+    def _compute_max_drift(self, z):
+        half_fov = math.radians(self.params["camera_fov"] / 2)
+        m_per_px = (2 * z * math.tan(half_fov)) / self.params["img_width"]
+        marker_px = self.params["marker_size_m"] / m_per_px
+
+        if marker_px < self.params["min_marker_px"]:
+            return 0.0
+
+        fov_limit = z * math.tan(half_fov) * self.params["fov_drift_margin"]
+        return fov_limit
