@@ -4,6 +4,7 @@ import os
 import shutil
 
 import gymnasium as gym
+import mlflow
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.logger import configure
@@ -11,12 +12,20 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.utils import get_schedule_fn
 from stable_baselines3.common.vec_env import VecTransposeImage, VecNormalize, DummyVecEnv
 
-from drone_learning.logging_config import MetricsCallback, to_hparam
+from drone_learning.logging_config import MetricsCallback, to_hparam, MLFlowOutputFormat
 
+USE_REMOTE_MLFLOW = True
+
+if USE_REMOTE_MLFLOW:
+    ML_FLOW_TRACKING_URI = "http://192.168.88.115:5000"
+else:
+    os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
+    ML_FLOW_TRACKING_URI = "mlruns"
 
 class DroneTrainBase:
-    def __init__(self, run_name, ppo_params, drone_params, wrappers, log=True):
+    def __init__(self, run_name, mlflow_params, ppo_params, drone_params, wrappers, log=True):
         self.run_name = run_name
+        self.mlflow_params = mlflow_params
         self.ppo_params = ppo_params
         self.drone_params = drone_params
         self.wrappers = wrappers or []
@@ -71,6 +80,14 @@ class DroneTrainBase:
         os.makedirs(f"./models/{self.run_name}", exist_ok=True)
         os.makedirs(f"./models/{self.run_name}/images", exist_ok=True)
         self.metrics_callback = MetricsCallback()
+
+        #TODO MLFLOW TEST
+
+        mlflow.set_tracking_uri(ML_FLOW_TRACKING_URI)
+        mlflow.set_experiment(self.mlflow_params["experiment_name"])
+        mlflow.enable_system_metrics_logging()
+        self.new_logger.output_formats.append(MLFlowOutputFormat())
+
 
     def make_model(self, extractor_class, extractor_kwargs=None):
         self.model = PPO(
@@ -133,6 +150,21 @@ class DroneTrainBase:
         with open(f"./models/{self.run_name}/params.json", "w") as fp:
             json.dump(all_params_clean, fp, indent=4)
 
+
+        flat_params = self._flatten_params(all_params_clean)
+        mlflow.log_params(flat_params)
+
+    @staticmethod
+    def _flatten_params(d, parent_key=""):
+        flat = {}
+        for k, v in d.items():
+            key = f"{parent_key}.{k}" if parent_key else k
+            if isinstance(v, dict):
+                flat.update(DroneTrainBase._flatten_params(v, key))
+            else:
+                flat[key] = v
+        return flat
+
     def train(self):
         callbacks = [self.metrics_callback]
 
@@ -146,6 +178,15 @@ class DroneTrainBase:
             )
             callbacks.append(eval_callback)
 
+        if mlflow.active_run():
+            mlflow.end_run()
+
+        run_ctx = mlflow.start_run(run_name=self.run_name) if self.log else None
+        if run_ctx:
+            run_ctx.__enter__()
+            mlflow.set_tags(self.mlflow_params["tags"])
+            mlflow.set_tag("mlflow.note.content", self.mlflow_params["note"])
+
         self.save_params()
 
         try:
@@ -155,10 +196,21 @@ class DroneTrainBase:
             )
             if self.log:
                 self.model.save(f"./models/{self.run_name}/model_final")
+                mlflow.log_artifact(f"./models/{self.run_name}/model_final.zip")
+
+                best_model_path = f"./models/{self.run_name}/best_model.zip"
+                if os.path.exists(best_model_path):
+                    mlflow.log_artifact(best_model_path)
         finally:
             if self.log:
                 self._move_tb_logs()
                 self.model.save(f"./models/{self.run_name}/model_interrupted")
+                try:
+                    mlflow.log_artifact(f"./models/{self.run_name}/model_interrupted.zip")
+                except Exception as e:
+                    print(f"mlflow log_artifact FAILED: {e}", flush=True)
+            if run_ctx:
+                run_ctx.__exit__(None, None, None)
 
 
     def _move_tb_logs(self):

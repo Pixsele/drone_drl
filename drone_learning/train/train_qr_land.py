@@ -5,6 +5,15 @@ from drone_learning.logging_config import setup_logger
 from drone_learning.train.drone_train_base import DroneTrainBase
 from envs.drone_qr_env import DroneDirectionQREnv
 
+mlflow_params = {
+    "experiment_name": "QR_LAND",
+    "run_name": "Object_Random",
+    "tags": {
+        "curriculum_stage": "phaze_5",
+    },
+    "note": "Train with object random: puddle, tree",
+}
+
 ppo_params = {
     "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Phaze_4_QR_Land_Without_Wx_29_06_2026__17-54-30\best_model.zip",
     "total_timesteps": 100_000,         # кол-во шагов
@@ -81,7 +90,7 @@ wrappers = [
 LOG = True
 
 if __name__ == "__main__":
-    run_name = f"Phaze_5_QR_Land_ObjectR_Random_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"{mlflow_params["run_name"]}_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
 
     logger = setup_logger(run_name)
 
@@ -90,6 +99,7 @@ if __name__ == "__main__":
 
     trainer = DroneTrainBase(
         run_name=run_name,
+        mlflow_params=mlflow_params,
         ppo_params=ppo_params,
         drone_params=drone_params,
         wrappers=wrappers,

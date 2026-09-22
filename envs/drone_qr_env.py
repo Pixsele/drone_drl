@@ -21,10 +21,10 @@ class DroneDirectionQREnv(DroneBaseEnv):
                  run_name,
                  camera_name=0,
                  eval=False,
-                 log_image=True,
-                 show_image=False,
-                 show_debug=False,
-                 log_info=True,
+                 log_image=True, #log images
+                 show_image=False, #debug image
+                 show_debug=False, #debug qr detector
+                 log_info=True, #log metrics
                  ):
         super().__init__(ip_address, image_shape, params, run_name, camera_name, eval, log_image, show_image, log_info)
         self.spawn_pose = airsim.Vector3r(0.0, 0.0, -7.5)

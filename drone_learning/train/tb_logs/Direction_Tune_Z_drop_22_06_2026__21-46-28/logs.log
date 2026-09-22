@@ -1,3 +1,0 @@
-2026-06-22 21:46:33 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Direction_Tune_Z_drop_22_06_2026__21-46-28/images/0.jpg
-2026-06-22 21:46:33 | INFO | drone_direction_env.py:169 | drone=SimpleFlight | eval=False | reset_count=  1 | direction=[0.9878369374360315, -0.15549336010583226, 0.0] | 
-2026-06-22 21:46:33 | DEBUG | drone_base_env.py:146 | Image saved to ./models/Direction_Tune_Z_drop_22_06_2026__21-46-28/images/0.jpg

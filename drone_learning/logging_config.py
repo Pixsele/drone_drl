@@ -3,8 +3,10 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
+import mlflow
 import numpy as np
 from stable_baselines3.common.callbacks import BaseCallback
+from stable_baselines3.common.logger import KVWriter
 
 
 def to_hparam(v):
@@ -15,6 +17,20 @@ def to_hparam(v):
     if hasattr(v, '__float__'):
         return float(v)
     return str(v)
+
+class MLFlowOutputFormat(KVWriter):
+    def write(self, key_values, key_excluded, step=0):
+        metrics = {}
+        for key, value in key_values.items():
+            try:
+                metrics[key.replace("/", "_")] = float(value)
+            except (TypeError, ValueError):
+                continue
+        if metrics:
+            mlflow.log_metrics(metrics, step=step)
+
+    def close(self):
+        pass
 
 
 class MetricsCallback(BaseCallback):
