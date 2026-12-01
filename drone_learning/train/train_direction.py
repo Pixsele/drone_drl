@@ -6,9 +6,20 @@ from drone_learning.wrappers.augmentation_obs import RgbToDepthWrapper
 from drone_learning.extractors.direction_extractor import DirectionPositionExtractor
 from envs import *
 
+mlflow_params = {
+    "experiment_name": "DIRECTION_VALID",
+    "run_name": "fn_2",
+    "tags": {
+        "phase": "after",
+        "state": "traint",
+    },
+    "note": "Тюнинг базовой модели на эксперементальных сценах вторая итерация c room5",
+}
+
+
 ppo_params = {
-    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Direction_Position_30_06_2026__20-44-13\best_model.zip",
-    "total_timesteps": 100_000,  # кол-во шагов
+    "checkpoint_path": r"C:\Prog\drone_drl\drone_learning\train\models\Direction_Position_Phaze_2_05_07_2026__20-13-03\best_model.zip",
+    "total_timesteps": 50_000,  # кол-во шагов
     "step_length": 0.25,  # длина шага агента
     "learning_rate": 3e-4,  # скорость обучения
     "batch_size": 256,  # размер батча
@@ -57,7 +68,7 @@ wrappers = [
 LOG = True
 
 if __name__ == "__main__":
-    run_name = f"Direction_Position_Phaze_2_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
+    run_name = f"{mlflow_params["run_name"]}_{datetime.now().strftime('%d_%m_%Y__%H-%M-%S')}"
 
     logger = setup_logger(run_name)
 
@@ -66,6 +77,7 @@ if __name__ == "__main__":
 
     trainer = DroneTrainBase(
         run_name=run_name,
+        mlflow_params=mlflow_params,
         ppo_params=ppo_params,
         drone_params=drone_params,
         wrappers=wrappers,

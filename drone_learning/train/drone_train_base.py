@@ -16,6 +16,11 @@ from drone_learning.logging_config import MetricsCallback, to_hparam, MLFlowOutp
 
 USE_REMOTE_MLFLOW = True
 
+import os
+os.environ["MLFLOW_S3_ENDPOINT_URL"] = "http://192.168.88.115:9000"
+os.environ["AWS_ACCESS_KEY_ID"] = "mlflow"
+os.environ["AWS_SECRET_ACCESS_KEY"] = "mlflowflow"
+
 if USE_REMOTE_MLFLOW:
     ML_FLOW_TRACKING_URI = "http://192.168.88.115:5000"
 else:

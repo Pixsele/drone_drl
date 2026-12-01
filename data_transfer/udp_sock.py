@@ -60,6 +60,9 @@ class UEDataSenderUDP:
         data = struct.pack("?", value)
         self.sock.sendto(data, (self.ip, self.port))
 
+    def send_int(self, value: int):
+        self.sock.sendto(struct.pack("<i", int(value)), (self.ip, self.port))
+
     def close(self):
         self.sock.close()
 
